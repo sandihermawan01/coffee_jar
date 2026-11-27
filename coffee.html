@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Coffee Bean Calculator</title>
+<link href="https://fonts.googleapis.com/css2?family=SF+Pro+Display:wght@300;400;600&family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  min-height: 100vh;
+  background: radial-gradient(ellipse at 30% 20%, #3d1f0a 0%, #1a0d04 40%, #0d0602 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1rem;
+}
+
+.phone-wrap {
+  width: 100%;
+  max-width: 390px;
+  position: relative;
+}
+
+.phone-frame {
+  background: rgba(255,255,255,0.04);
+  backdrop-filter: blur(40px);
+  -webkit-backdrop-filter: blur(40px);
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 44px;
+  padding: 52px 24px 36px;
+  position: relative;
+  overflow: hidden;
+}
+
+.phone-frame::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 44px;
+  background: linear-gradient(135deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0) 60%);
+  pointer-events: none;
+}
+
+.notch {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 120px;
+  height: 32px;
+  background: #0d0602;
+  border-radius: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  z-index: 10;
+}
+.notch-cam { width: 10px; height: 10px; background: #1a1008; border-radius: 50%; border: 2px solid #2a1a10; }
+.notch-speaker { width: 50px; height: 4px; background: #1a1008; border-radius: 3px; }
+
+.header {
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+.app-icon {
+  width: 48px;
+  height: 48px;
+  background: linear-gradient(145deg, rgba(212,168,85,0.3), rgba(180,100,30,0.2));
+  border: 1px solid rgba(212,168,85,0.4);
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 12px;
+  font-size: 22px;
+}
+
+.title {
+  font-family: 'Playfair Display', serif;
+  font-size: 22px;
+  font-weight: 600;
+  color: #f0e0c0;
+  letter-spacing: 0.3px;
+  line-height: 1.2;
+}
+
+.subtitle {
+  font-size: 11px;
+  color: rgba(200,160,100,0.6);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-top: 4px;
+}
+
+.glass-card {
+  background: rgba(255,255,255,0.05);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 20px;
+  padding: 16px;
+  margin-bottom: 12px;
+  position: relative;
+  overflow: hidden;
+}
+
+.glass-card::after {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+}
+
+.preset-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.preset-btn {
+  flex: 1;
+  padding: 10px 6px;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 14px;
+  color: rgba(200,160,100,0.7);
+  font-family: 'Inter', sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.2s ease;
+  letter-spacing: 0.3px;
+}
+
+.preset-btn:hover { background: rgba(212,168,85,0.15); border-color: rgba(212,168,85,0.4); }
+
+.preset-btn.active {
+  background: rgba(212,168,85,0.2);
+  border-color: rgba(212,168,85,0.6);
+  color: #d4a855;
+}
+
+.preset-vol { display: block; font-size: 16px; font-weight: 600; color: #f0e0c0; margin-bottom: 2px; }
+
+.ctrl-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.ctrl-label {
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: rgba(200,160,100,0.55);
+  width: 60px;
+  flex-shrink: 0;
+}
+
+.ctrl-label span {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: #d4a855;
+  letter-spacing: 0;
+  text-transform: none;
+  margin-top: 1px;
+}
+
+input[type=range] {
+  flex: 1;
+  -webkit-appearance: none;
+  height: 3px;
+  background: rgba(255,255,255,0.1);
+  border-radius: 2px;
+  outline: none;
+  cursor: pointer;
+}
+
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 20px; height: 20px;
+  background: linear-gradient(145deg, #e8c070, #c08030);
+  border-radius: 50%;
+  border: 2px solid rgba(255,255,255,0.3);
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+}
+
+.roast-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+
+.roast-btn {
+  padding: 10px 4px;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 12px;
+  color: rgba(200,160,100,0.6);
+  font-family: 'Inter', sans-serif;
+  font-size: 10px;
+  font-weight: 500;
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.2s ease;
+  letter-spacing: 0.5px;
+}
+
+.roast-dot { width: 8px; height: 8px; border-radius: 50%; margin: 0 auto 6px; }
+.roast-btn.active { border-color: rgba(212,168,85,0.6); color: #d4a855; background: rgba(212,168,85,0.15); }
+
+.vol-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.vol-chip {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 14px;
+  padding: 12px;
+  text-align: center;
+}
+
+.vol-num {
+  font-family: 'Playfair Display', serif;
+  font-size: 24px;
+  color: #f0e0c0;
+}
+
+.vol-unit { font-size: 11px; color: rgba(200,160,100,0.5); margin-top: 2px; letter-spacing: 1px; }
+
+.result-card {
+  background: rgba(212,168,85,0.08);
+  border: 1px solid rgba(212,168,85,0.25);
+  border-radius: 24px;
+  padding: 20px;
+  margin-bottom: 12px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.result-card::before {
+  content: '';
+  position: absolute;
+  top: -40px; left: 50%;
+  transform: translateX(-50%);
+  width: 200px; height: 80px;
+  background: rgba(212,168,85,0.06);
+  border-radius: 50%;
+  filter: blur(20px);
+}
+
+.result-tag {
+  font-size: 9px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: rgba(212,168,85,0.5);
+  margin-bottom: 14px;
+}
+
+.jar-wrap {
+  width: 90px;
+  height: 90px;
+  margin: 0 auto 14px;
+}
+
+.jar-wrap svg { width: 100%; height: 100%; }
+
+.result-grams {
+  font-family: 'Playfair Display', serif;
+  font-size: 56px;
+  font-weight: 600;
+  color: #d4a855;
+  line-height: 1;
+  letter-spacing: -1px;
+}
+
+.result-unit { font-size: 22px; font-weight: 400; color: rgba(212,168,85,0.7); margin-left: 3px; }
+
+.density-badge {
+  display: inline-block;
+  margin-top: 8px;
+  padding: 4px 12px;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 20px;
+  font-size: 11px;
+  color: rgba(200,160,100,0.55);
+  letter-spacing: 0.5px;
+}
+
+.serving-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.serving-chip {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 16px;
+  padding: 14px 8px;
+  text-align: center;
+}
+
+.s-icon { font-size: 20px; margin-bottom: 6px; }
+
+.s-num {
+  font-family: 'Playfair Display', serif;
+  font-size: 26px;
+  color: #d4a855;
+  line-height: 1;
+  display: block;
+}
+
+.s-label {
+  font-size: 9px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: rgba(200,160,100,0.45);
+  margin-top: 4px;
+  display: block;
+}
+
+.footer-note {
+  text-align: center;
+  font-size: 10px;
+  letter-spacing: 1px;
+  color: rgba(200,160,100,0.3);
+  margin-top: 4px;
+  padding: 0 8px;
+}
+
+.home-indicator {
+  width: 130px;
+  height: 4px;
+  background: rgba(255,255,255,0.2);
+  border-radius: 2px;
+  margin: 20px auto 0;
+}
+</style>
+</head>
+<body>
+
+<div class="phone-wrap">
+  <div class="phone-frame">
+    <div class="notch">
+      <div class="notch-cam"></div>
+      <div class="notch-speaker"></div>
+    </div>
+
+    <div class="header">
+      <div class="app-icon">☕</div>
+      <div class="title">Bean Calculator</div>
+      <div class="subtitle">Estimasi muatan kopi</div>
+    </div>
+
+    <div class="glass-card">
+      <div class="preset-row">
+        <button class="preset-btn active" data-vol="750" data-d="14.2" data-h="9.4" onclick="setPreset(this)">
+          <span class="preset-vol">750</span>ml
+        </button>
+        <button class="preset-btn" data-vol="1100" data-d="14.2" data-h="11.5" onclick="setPreset(this)">
+          <span class="preset-vol">1100</span>ml
+        </button>
+        <button class="preset-btn" data-vol="1600" data-d="14.2" data-h="14.6" onclick="setPreset(this)">
+          <span class="preset-vol">1600</span>ml
+        </button>
+      </div>
+
+      <div class="ctrl-row">
+        <div class="ctrl-label">Diameter<span id="dOut">14.2 cm</span></div>
+        <input type="range" id="sliderD" min="5" max="30" step="0.1" value="14.2" oninput="onSlider()">
+      </div>
+      <div class="ctrl-row" style="margin-bottom:0">
+        <div class="ctrl-label">Tinggi<span id="hOut">9.4 cm</span></div>
+        <input type="range" id="sliderH" min="5" max="40" step="0.1" value="9.4" oninput="onSlider()">
+      </div>
+    </div>
+
+    <div class="glass-card">
+      <div class="roast-grid">
+        <button class="roast-btn" data-roast="green" onclick="setRoast(this)">
+          <div class="roast-dot" style="background:#5a7a30"></div>Green
+        </button>
+        <button class="roast-btn active" data-roast="light" onclick="setRoast(this)">
+          <div class="roast-dot" style="background:#c8a060"></div>Light
+        </button>
+        <button class="roast-btn" data-roast="medium" onclick="setRoast(this)">
+          <div class="roast-dot" style="background:#8b5a30"></div>Medium
+        </button>
+        <button class="roast-btn" data-roast="dark" onclick="setRoast(this)">
+          <div class="roast-dot" style="background:#3a1f0a"></div>Dark
+        </button>
+      </div>
+    </div>
+
+    <div class="glass-card">
+      <div class="vol-row">
+        <div class="vol-chip">
+          <div class="vol-num"><span id="volML">750</span></div>
+          <div class="vol-unit">mL Volume</div>
+        </div>
+        <div class="vol-chip">
+          <div class="vol-num"><span id="volL">0.75</span></div>
+          <div class="vol-unit">L Liter</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="result-card">
+      <div class="result-tag">Perkiraan Muatan Coffee Beans</div>
+
+      <div class="jar-wrap">
+        <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <clipPath id="jc">
+              <path d="M22,18 L17,88 Q17,94 50,94 Q83,94 83,88 L78,18 Z"/>
+            </clipPath>
+            <linearGradient id="jarGrad" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="rgba(255,255,255,0.05)"/>
+              <stop offset="50%" stop-color="rgba(255,255,255,0.12)"/>
+              <stop offset="100%" stop-color="rgba(255,255,255,0.03)"/>
+            </linearGradient>
+          </defs>
+          <path d="M22,18 L17,88 Q17,94 50,94 Q83,94 83,88 L78,18 Z" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.2)" stroke-width="1.5"/>
+          <rect id="fillRect" x="17" y="50" width="66" height="44" clip-path="url(#jc)" fill="rgba(140,80,20,0.55)"/>
+          <path d="M22,18 L17,88 Q17,94 50,94 Q83,94 83,88 L78,18 Z" fill="url(#jarGrad)" clip-path="url(#jc)"/>
+          <path d="M17,23 Q50,30 83,23 L78,18 L22,18 Z" fill="rgba(255,255,255,0.08)" stroke="rgba(255,255,255,0.15)" stroke-width="0.8"/>
+          <rect x="28" y="11" width="44" height="10" rx="3" fill="rgba(255,255,255,0.07)" stroke="rgba(255,255,255,0.18)" stroke-width="1"/>
+          <path d="M28,16 Q50,19 72,16" stroke="rgba(255,255,255,0.15)" stroke-width="0.6" fill="none"/>
+          <g id="beansG"></g>
+          <path d="M17,88 Q17,94 50,94 Q83,94 83,88" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
+        </svg>
+      </div>
+
+      <div class="result-grams"><span id="grams">225</span><span class="result-unit">g</span></div>
+      <div class="density-badge" id="densityBadge">Light Roast · 300 g/L</div>
+    </div>
+
+    <div class="glass-card">
+      <div class="serving-grid">
+        <div class="serving-chip">
+          <div class="s-icon">☕</div>
+          <span class="s-num" id="sEsp">12</span>
+          <span class="s-label">Espresso</span>
+        </div>
+        <div class="serving-chip">
+          <div class="s-icon">🫗</div>
+          <span class="s-num" id="sV60">15</span>
+          <span class="s-label">V60 Cup</span>
+        </div>
+        <div class="serving-chip">
+          <div class="s-icon">📦</div>
+          <span class="s-num" id="sPack">0.9</span>
+          <span class="s-label">Pack 250g</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-note">Density rata-rata sesuai roast level</div>
+
+    <div class="home-indicator"></div>
+  </div>
+</div>
+
+<script>
+const roastData = {
+  green:  { density: 685, label: 'Green Beans · 685 g/L', dot: '#5a7a30' },
+  light:  { density: 300, label: 'Light Roast · 300 g/L',  dot: '#c8a060' },
+  medium: { density: 270, label: 'Medium Roast · 270 g/L', dot: '#8b5a30' },
+  dark:   { density: 245, label: 'Dark Roast · 245 g/L',   dot: '#3a2010' },
+};
+
+const beanPos = [
+  [32,56],[48,63],[62,56],[38,71],[56,76],[28,76],[66,71],
+  [42,83],[58,83],[36,89],[52,91],[26,86],[68,86],
+  [40,47],[58,49],[30,43],[66,46],
+];
+
+let currentRoast = 'light';
+let currentVol = 750;
+
+function drawBeans(fillPct) {
+  const g = document.getElementById('beansG');
+  g.innerHTML = '';
+  const cutY = 94 - fillPct * 76;
+  beanPos.forEach(([cx, cy]) => {
+    if (cy < cutY) return;
+    const angle = (cx % 40) - 20;
+    const rad = angle * Math.PI / 180;
+    const el = document.createElementNS('http://www.w3.org/2000/svg','ellipse');
+    el.setAttribute('cx', cx);
+    el.setAttribute('cy', cy);
+    el.setAttribute('rx', '7');
+    el.setAttribute('ry', '3.8');
+    el.setAttribute('fill', '#7a4020');
+    el.setAttribute('stroke', '#4a2010');
+    el.setAttribute('stroke-width', '0.8');
+    el.setAttribute('transform', `rotate(${angle},${cx},${cy})`);
+
+    const line = document.createElementNS('http://www.w3.org/2000/svg','line');
+    line.setAttribute('x1', cx - 5*Math.cos(rad));
+    line.setAttribute('y1', cy - 5*Math.sin(rad));
+    line.setAttribute('x2', cx + 5*Math.cos(rad));
+    line.setAttribute('y2', cy + 5*Math.sin(rad));
+    line.setAttribute('stroke', '#2a1008');
+    line.setAttribute('stroke-width', '0.8');
+
+    const shine = document.createElementNS('http://www.w3.org/2000/svg','ellipse');
+    shine.setAttribute('cx', cx - 1.5);
+    shine.setAttribute('cy', cy - 1);
+    shine.setAttribute('rx', '2.5');
+    shine.setAttribute('ry', '1.2');
+    shine.setAttribute('fill', 'rgba(255,220,150,0.18)');
+    shine.setAttribute('transform', `rotate(${angle},${cx},${cy})`);
+
+    g.appendChild(el);
+    g.appendChild(line);
+    g.appendChild(shine);
+  });
+}
+
+function recalc() {
+  const d = parseFloat(document.getElementById('sliderD').value);
+  const h = parseFloat(document.getElementById('sliderH').value);
+
+  document.getElementById('dOut').textContent = d.toFixed(1) + ' cm';
+  document.getElementById('hOut').textContent = h.toFixed(1) + ' cm';
+
+  const volCyl = Math.round(Math.PI * Math.pow(d/2, 2) * h);
+  document.getElementById('volML').textContent = currentVol.toLocaleString();
+  document.getElementById('volL').textContent = (currentVol / 1000).toFixed(2);
+
+  const { density, label } = roastData[currentRoast];
+  const grams = Math.round((currentVol / 1000) * density);
+  document.getElementById('grams').textContent = grams.toLocaleString();
+  document.getElementById('densityBadge').textContent = label;
+  document.getElementById('sEsp').textContent = Math.floor(grams / 18);
+  document.getElementById('sV60').textContent = Math.floor(grams / 15);
+  document.getElementById('sPack').textContent = (grams / 250).toFixed(1);
+
+  const maxVol = 2000;
+  const fillPct = Math.min(currentVol / maxVol, 0.95);
+  const fillH = fillPct * 76;
+  document.getElementById('fillRect').setAttribute('y', 94 - fillH);
+  document.getElementById('fillRect').setAttribute('height', fillH);
+  drawBeans(fillPct);
+}
+
+function setPreset(btn) {
+  document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  currentVol = parseInt(btn.dataset.vol);
+  document.getElementById('sliderD').value = btn.dataset.d;
+  document.getElementById('sliderH').value = btn.dataset.h;
+  recalc();
+}
+
+function onSlider() {
+  document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+  const d = parseFloat(document.getElementById('sliderD').value);
+  const h = parseFloat(document.getElementById('sliderH').value);
+  currentVol = Math.round(Math.PI * Math.pow(d/2, 2) * h * 0.504);
+  recalc();
+}
+
+function setRoast(btn) {
+  document.querySelectorAll('.roast-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  currentRoast = btn.dataset.roast;
+  recalc();
+}
+
+recalc();
+</script>
+</body>
+</html>
